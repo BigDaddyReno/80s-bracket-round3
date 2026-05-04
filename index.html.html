@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎵 80s Song Bracket — Round 3</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --surface: #161616;
+      --border: #2a2a2a;
+      --accent: #ff3c5f;
+      --accent2: #ffcc00;
+      --text: #f0f0f0;
+      --muted: #888;
+      --selected-a: rgba(255, 60, 95, 0.15);
+      --selected-b: rgba(255, 204, 0, 0.15);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      padding: 0 0 80px;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 2px solid var(--accent);
+      padding: 28px 24px 20px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    header h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      letter-spacing: 3px;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 6px;
+      letter-spacing: 1px;
+    }
+
+    .progress-bar-wrap {
+      margin-top: 12px;
+      background: var(--border);
+      border-radius: 4px;
+      height: 4px;
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 4px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    .matchup {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .matchup.answered { border-color: var(--accent); }
+
+    .matchup-header {
+      padding: 10px 16px;
+      background: rgba(255,255,255,0.03);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .song-option {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      cursor: pointer;
+      transition: background 0.15s;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+    }
+
+    .song-option:first-of-type { border-bottom: 1px solid var(--border); }
+    .song-option:hover { background: rgba(255,255,255,0.04); }
+    .song-option.selected-a { background: var(--selected-a); }
+    .song-option.selected-b { background: var(--selected-b); }
+
+    .song-option .letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 500;
+      margin-right: 14px;
+      flex-shrink: 0;
+      transition: all 0.15s;
+      color: var(--muted);
+    }
+
+    .song-option.selected-a .letter { background: var(--accent); border-color: var(--accent); color: white; }
+    .song-option.selected-b .letter { background: var(--accent2); border-color: var(--accent2); color: #000; }
+
+    .song-name { flex: 1; font-weight: 400; line-height: 1.3; }
+
+    .vs-divider {
+      height: 1px;
+      background: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vs-divider span {
+      background: var(--surface);
+      padding: 0 10px;
+      font-size: 0.7rem;
+      letter-spacing: 3px;
+      color: var(--muted);
+      font-family: 'Bebas Neue', sans-serif;
+    }
+
+    .your-name-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .your-name-section label {
+      display: block;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .your-name-section input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .your-name-section input:focus { border-color: var(--accent); }
+
+    .submit-area { text-align: center; padding-top: 12px; }
+
+    .submit-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 16px 48px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 3px;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .submit-btn:hover { opacity: 0.9; }
+    .submit-btn:active { transform: scale(0.98); }
+    .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .answered-count {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 10px;
+      letter-spacing: 1px;
+    }
+
+    .success-screen {
+      display: none;
+      text-align: center;
+      padding: 60px 24px;
+    }
+
+    .success-screen h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3rem;
+      color: var(--accent2);
+      letter-spacing: 4px;
+      margin-bottom: 12px;
+    }
+
+    .success-screen p { color: var(--muted); font-size: 1rem; line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🎵 80s Song Bracket</h1>
+  <p>ROUND 3 — QUARTERFINALS · 8 MATCHUPS · PICK YOUR CHAMPION</p>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+</header>
+
+<div class="container" id="quizContainer">
+
+  <div class="your-name-section">
+    <label>Your Name</label>
+    <input type="text" id="participantName" placeholder="Enter your name..." />
+  </div>
+
+  <div id="matchupsContainer"></div>
+
+  <div class="submit-area">
+    <button class="submit-btn" id="submitBtn" onclick="submitQuiz()">SUBMIT MY PICKS</button>
+    <div class="answered-count" id="answeredCount">0 of 8 answered</div>
+  </div>
+</div>
+
+<div class="success-screen" id="successScreen">
+  <h2>🎉 PICKS SUBMITTED!</h2>
+  <p>Your Round 3 choices have been sent.<br>May the best songs win.</p>
+</div>
+
+<script>
+const matchups = [
+  ["Take on Me", "Time After Time"],
+  ["Borderline", "I Love Rock 'N Roll"],
+  ["People Are People", "Let's Go Crazy"],
+  ["Crazy for You", "You Spin Me Round (Like a Record)"],
+  ["Jessie's Girl", "Against All Odds (Take a Look at Me Now)"],
+  ["Karma Chameleon", "Jack & Diane"],
+  ["Eye of the Tiger", "Faithfully"],
+  ["Rio", "99 Red Balloons"],
+];
+
+const answers = {};
+
+function buildMatchups() {
+  const container = document.getElementById('matchupsContainer');
+  matchups.forEach((pair, i) => {
+    const num = i + 1;
+    const div = document.createElement('div');
+    div.className = 'matchup';
+    div.id = `matchup-${num}`;
+    div.innerHTML = `
+      <div class="matchup-header">Match ${num}</div>
+      <div class="matchup-options">
+        <button class="song-option" id="opt-${num}-a" onclick="selectSong(${num}, 'a')">
+          <span class="letter">A</span>
+          <span class="song-name">${pair[0]}</span>
+        </button>
+        <div class="vs-divider"><span>VS</span></div>
+        <button class="song-option" id="opt-${num}-b" onclick="selectSong(${num}, 'b')">
+          <span class="letter">B</span>
+          <span class="song-name">${pair[1]}</span>
+        </button>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function selectSong(num, choice) {
+  answers[num] = choice;
+  const optA = document.getElementById(`opt-${num}-a`);
+  const optB = document.getElementById(`opt-${num}-b`);
+  const matchup = document.getElementById(`matchup-${num}`);
+  optA.className = 'song-option' + (choice === 'a' ? ' selected-a' : '');
+  optB.className = 'song-option' + (choice === 'b' ? ' selected-b' : '');
+  matchup.classList.add('answered');
+  updateProgress();
+}
+
+function updateProgress() {
+  const count = Object.keys(answers).length;
+  const total = matchups.length;
+  document.getElementById('answeredCount').textContent = `${count} of ${total} answered`;
+  document.getElementById('progressBar').style.width = `${(count / total) * 100}%`;
+}
+
+async function submitQuiz() {
+  const name = document.getElementById('participantName').value.trim() || 'Anonymous';
+  const total = matchups.length;
+  const count = Object.keys(answers).length;
+
+  if (count < total) {
+    const unanswered = [];
+    for (let i = 1; i <= total; i++) {
+      if (!answers[i]) unanswered.push(i);
+    }
+    alert(`Please answer all matchups before submitting.\nUnanswered: Match ${unanswered.join(', ')}`);
+    return;
+  }
+
+  let summary = `80s Song Bracket — Round 3 Picks\nSubmitted by: ${name}\n\n`;
+  matchups.forEach((pair, i) => {
+    const num = i + 1;
+    const winner = answers[num] === 'a' ? pair[0] : pair[1];
+    summary += `Match ${num}: ${winner}\n`;
+  });
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = 'SENDING...';
+
+  try {
+    const response = await fetch('https://formspree.io/f/mnjljyja', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: name,
+        picks: summary,
+        _replyto: 'paulchattergy@hotmail.com',
+        _subject: `80s Bracket Round 3 Picks — ${name}`
+      })
+    });
+
+    if (response.ok) {
+      document.getElementById('quizContainer').style.display = 'none';
+      document.getElementById('successScreen').style.display = 'block';
+    } else {
+      throw new Error('Submission failed');
+    }
+  } catch (err) {
+    alert('Something went wrong. Please try again.');
+    btn.disabled = false;
+    btn.textContent = 'SUBMIT MY PICKS';
+  }
+}
+
+buildMatchups();
+updateProgress();
+</script>
+
+</body>
+</html>
